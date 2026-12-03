@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cash</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+  <body>
+
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand">Cash</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+
+
+            <a class="nav-link" href="adminDashboard">AdminDashboard</a>
+            <a class="nav-link" href="cash">Cash</a>
+            <a class="nav-link" href="kitchen">Kitchen</a>
+            <a class="nav-link" href="menuManager">MenuManager</a>
+            <a class="nav-link active" aria-current="page" href="{{ url_for('logout')}}" class="logout-btn">Logout</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <p><marquee>Qui sono visibli solo gli ordini DA RITIRARE</marquee></p>
+    <h1><center> - Cassa / Ritiro - </center></h1> 
+    <br>
+
+    <form method="POST">
+      In consegna dalle : <input type="time" name="startTime" id="startTime">
+      alle: <input type="time" name="endTime"id="endTime">
+      <input id="submit" type="submit" value="cerca">
+    </form>
+
+    {{info}}
+
+    <table class="table">
+        <thead>
+            <tr>
+              <th scope="col">Id</th>
+              <th scope="col">Consegna alle...</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Stato</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in result %}
+                <tr>
+                    <td>{{order.id}}</td>
+                    <td>{{order.deliveryTime.strftime("%H:%M")}}</td>
+                    <td>{{order.user.username}}</td>
+                    <td>
+                       <button type="button" id="{{order.id}}" onclick="updateStatus('{{order.id}}','Ritirato')" class="btn btn-warning">
+                          {{order.state}}
+                        </button>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+        <script>
+
+      function updateStatus(orderId, newState) {
+      // Inviamo la richiesta POST in background a Flask
+        fetch(`/changeOrderState/${orderId}/${newState}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Se Flask risponde "success", cambiamo il testo del bottone all'istante
+                document.getElementById(`${orderId}`).innerText = data.newState;
+                document.getElementById(`${orderId}`).classList.remove("btn-warning")
+                document.getElementById(`${orderId}`).classList.add("btn-success")
+            } else {
+                alert("Errore durante l'aggiornamento dello stato");
+            }
+        })
+        .catch(error => console.error('Errore:', error));
+        } 
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>

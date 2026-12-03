@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MenuManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+  <body>
+
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand">Menu Manager</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+            <a class="nav-link" href="adminDashboard">AdminDashboard</a>
+            <a class="nav-link" href="cash">Cash</a>
+            <a class="nav-link" href="kitchen">Kitchen</a>
+            <a class="nav-link" href="menuManager">MenuManager</a>
+            <a class="nav-link active" aria-current="page" href="{{ url_for('logout')}}" class="logout-btn">Logout</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <h1><center> - Menu Manager - </center></h1> 
+    <br>
+
+    <table class="table">
+        <thead>
+            <tr>
+              <th scope="col">Id</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Prezzo</th>
+              <th scope="col">Disponibilità</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                <tr>
+                    <td id="idProduct">{{product.id}}</td>
+                    <td id="nameProduct">{{product.name}}</td>
+                    <td id="priceProduct">{{product.price}}</td>
+                    <td id="avaibleProduct">{{product.avaible}}</td>
+                    <td>
+                      <button type="button" data-id="{{product.id}}" data-name="{{product.name}}" data-price="{{product.price}}" data-avaible="{{product.avaible}}" class="btn btn-primary btn-modify" data-bs-toggle="modal" data-bs-target="#changeForm">
+                        Modifica
+                        <p id="idProduct"></p>
+                      </button>
+                    </td>
+                </tr>
+            {%  endfor %}
+        </tbody>
+    </table>
+
+    <!-- Modal -->
+    <div class="modal fade" id="changeForm" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">Modifica prodotto</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="modal-body" class="modal-body">
+
+            <p>
+              Id prodotto: <h4 id="id_Product"></h4><br>
+              Prodotto: <h4 id="name_Product"></h4>
+              <div class="input-group">
+                <input id="name" type="text" class="form-control" placeholder="Nuovo nome">
+              </div><br>
+              
+              Prezzo: <h4 id="price_Product"></h4> 
+              <div class="input-group">
+                <input id="price" type="text" class="form-control" placeholder="Nuovo prezzo">
+              </div><br>
+              Disponibilità: <h4 id="avaible_Product"></h4>
+              <div class="avaible-form">
+                <input class="form-check-input" type="radio" name="avaibleRadio" value="True">
+                <label class="form-check-label" for="radioDefault1">
+                  Disponibile
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="avaibleRadio" value="False" checked>
+                <label class="form-check-label" for="radioDefault2">
+                  Non disponibile
+                </label>
+              </div>
+            </p>
+            <div id="errorText"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="saveProductChanges()">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let productId;
+      let productName;
+      let productPrice;
+      let productAvaible;
+
+      // creazione di un event listener per i pulsanti modifica per passare i dati del prodotto al form
+      document.querySelectorAll(".btn-modify").forEach(btn => {
+            btn.addEventListener("click", () => {
+                productId = btn.dataset.id;
+                productName = btn.dataset.name;
+                productPrice = btn.dataset.price;
+                productAvaible = btn.dataset.avaible;
+                document.getElementById("id_Product").innerText = productId;
+                document.getElementById("name_Product").innerText = productName;
+                document.getElementById("price_Product").innerText = productPrice;
+                document.getElementById("avaible_Product").innerText = productAvaible;
+            });
+        });
+
+      function saveProductChanges() {
+        const radioAvaible = document.querySelector("input[name='avaibleRadio']:checked");
+        const avaible = radioAvaible.value;
+        const name = document.getElementById("name").value;
+        const price = parseFloat(document.getElementById("price").value);
+        const id = productId;
+
+        if (name.trim().length < 1) {
+          document.getElementById("errorText").innerHTML = "<div class='alert alert-danger' role='alert'> Nuovo nome mancante</div>";
+          return;
+        }
+
+        else if (price < 0.1 || isNaN(price)) {
+          document.getElementById("errorText").innerHTML = "<div class='alert alert-danger' role='alert'> Inserire un prezzo valido</div>";
+          return;
+        }
+
+        else{
+          document.getElementById("errorText").innerHTML = "<div class='alert alert-success' role='alert'> Salvatagio modifiche in corso</div>";
+          fetch(`/saveProductChanges/${id}/${name}/${price}/${avaible}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+              if (data.status === 'success') {
+                  document.getElementById("errorText").innerHTML = "<div class='alert alert-success' role='alert'> Modifiche salvate </div>";
+              } else {
+                  alert(data.message);
+              }
+          })
+          .catch(error => console.error('Errore:', error));
+          } 
+        }
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand">Pizzeria</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav">
+            <a class="nav-link active" aria-current="page" href="{{ url_for('logout')}}" class="logout-btn">Logout</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <h1>Ordina</h1>
+    <p>Menu: </p>
+    <table class="table">
+        <thead>
+            <tr>
+            <th scope="col">Id</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Prezzo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in product %}
+                <tr>
+                    <td>{{p.id}}</td>
+                    <td>{{p.name}}</td>
+                    <td>{{p.price}}</td>
+                    <td><button class="btn-add"   data-id="{{p.id}}">Aggiungi</button></td>
+                    <td><button class="btn-minus" data-id="{{p.id}}">Togli</button></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <input type="time" id="time">
+
+    
+    <button id="confirm-order">Conferma ordine</button>
+
+    <script>
+        let carrello = {}; // variablie carrello, tipo: oggetto
+        // implementazione di un EventListener per ogni bottone con classe btn-add, gestione unica di tutti i pulsanti
+        // per aumentare la quantità di un prodotto
+        document.querySelectorAll(".btn-add").forEach(btn => {
+            btn.addEventListener("click", () => {
+                let productId = btn.dataset.id;
+                console.log(productId)
+                if(carrello[productId])
+                {
+                    carrello[productId].quantità++;
+                }
+                else
+                {
+                    carrello[productId] = { quantità: 0 }
+                    carrello[productId].quantità++;
+                }
+                console.log(carrello)
+            });
+            
+        });
+
+        // implementazione di un EventListener per ogni bottone con classe btn-minus, gestione unica di tutti i pulsanti
+        // per ridurre la quantità di un prodotto
+        document.querySelectorAll(".btn-minus").forEach(btn =>{
+            btn.addEventListener("click", () => {
+                let productId = btn.dataset.id;
+
+                if(carrello[productId]){
+                    carrello[productId].quantità--;
+                    if(carrello[productId].quantità < 1){
+                        delete carrello[productId];
+                    }
+                }
+                console.log(carrello)
+            })
+        })
+
+        document.getElementById("confirm-order").addEventListener("click", () => {
+            // trasformazione da oggetto a lista della variaile carrello
+            let items = [];
+            for(let id in carrello){
+                items.push( {product_id: id, quantity: carrello[id].quantità} );
+            }
+            // invio tramite POST al backend
+
+            const deliveryTimeInput = document.getElementById("time");
+            const deliveryTime = deliveryTimeInput.value
+            
+            fetch("/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ items: items , deliveryTime: deliveryTime}) // invio lista in formato json
+                })
+            .then(response => response.json())
+            .then(data => {
+                if(data.error == 'itemsError'){
+                    alert(data.message)
+                }
+                else if (data.error == 'notTimeError'){
+                    alert(data.message)
+                }
+                else if (data.error == 'timeError'){
+                    alert(data.message)
+                }
+                else{
+                    carrello = {}; // svuoto il carrello dopo la conferma
+                }
+            });
+        });
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>
