@@ -26,8 +26,11 @@
       </div>
     </nav>
 
-    <h1><center> - Menu Manager - </center></h1> 
-    <br>
+    <h1><center> - Menu Manager - </center></h1><br>
+
+    <button type="button" class="btn btn-primary btn-modify" data-bs-toggle="modal" data-bs-target="#newProductForm">
+      Nuovo prodotto
+    </button>
 
     <table class="table">
         <thead>
@@ -56,7 +59,7 @@
         </tbody>
     </table>
 
-    <!-- Modal -->
+    <!-- update product Modal -->
     <div class="modal fade" id="changeForm" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -96,6 +99,49 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             <button type="button" class="btn btn-primary" onclick="saveProductChanges()">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- new product Modal -->
+    <div class="modal fade" id="newProductForm" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">Nuovo prodotto</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="modal-body" class="modal-body">
+            <p>
+              Prodotto:
+              <div class="input-group">
+                <input id="new_name" type="text" class="form-control" placeholder="Nuovo nome">
+              </div><br>
+              
+              Prezzo:
+              <div class="input-group">
+                <input id="new_price" type="text" class="form-control" placeholder="Nuovo prezzo">
+              </div><br>
+              Disponibilità:
+              <div class="avaible-form">
+                <input class="form-check-input" type="radio" name="new_avaibleRadio" value="True">
+                <label class="form-check-label" for="radioDefault1">
+                  Disponibile
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="new_avaibleRadio" value="False" checked>
+                <label class="form-check-label" for="radioDefault2">
+                  Non disponibile
+                </label>
+              </div>
+            </p>
+            <div id="newerrorText"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="newProduct()">Save changes</button>
           </div>
         </div>
       </div>
@@ -158,8 +204,43 @@
           } 
         }
 
-    </script>
+      function newProduct() {
+        const radioAvaible = document.querySelector("input[name='new_avaibleRadio']:checked");
+        const avaible = radioAvaible.value;
+        const name = document.getElementById("new_name").value;
+        const price = parseFloat(document.getElementById("new_price").value);
+        const id = productId;
 
+        if (name.trim().length < 1) {
+          document.getElementById("newerrorText").innerHTML = "<div class='alert alert-danger' role='alert'> Nuovo nome mancante</div>";
+          return;
+        }
+
+        else if (price < 0.1 || isNaN(price)) {
+          document.getElementById("newerrorText").innerHTML = "<div class='alert alert-danger' role='alert'> Inserire un prezzo valido</div>";
+          return;
+        }
+
+        else{
+          document.getElementById("newerrorText").innerHTML = "<div class='alert alert-success' role='alert'> Salvatagio modifiche in corso</div>";
+          fetch(`/newProduct/${name}/${price}/${avaible}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+              if (data.status === 'success') {
+                  document.getElementById("newerrorText").innerHTML = "<div class='alert alert-success' role='alert'> Modifiche salvate </div>";
+              } else {
+                  alert(data.message);
+              }
+          })
+          .catch(error => console.error('Errore:', error));
+        } 
+      }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   </body>
 </html>

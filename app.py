@@ -220,14 +220,27 @@ def saveProductChanges(id, newName, newPrice, newAvaible):
     else:
         return jsonify({"status": "failed", "message": "Prodotto non trovato"})
 
+# -------------------------- new Product -----------------------------
+@app.route("/newProduct/<string:newName>/<newPrice>/<string:newAvaible>", methods=['POST'])
+def newProduct(newName, newPrice, newAvaible):
+    if ('username' not in session):
+                return redirect(url_for("login"))
+    else:
+        if not database.isAdmin(session['username']):
+            return redirect(url_for("login"))
+
+    newPrice = float(newPrice)
+
+    if newAvaible == "True":
+        newAvaible = True
+    else:
+        newAvaible = False
+
+    if database.newProduct(newName, newPrice, newAvaible):
+        return jsonify({"status": "success"})
+    else:
+        return jsonify({"status": "failed", "message": "Errore nella creazione del prodotto"})
+
 #################################################################
 if __name__ == "__main__":
     app.run(debug=True)
-
-
-
-# UPDATE 
-
-# comment = session.query(Comment).filter_by(id=1).first()
-# comment.text = "commento aggiornato"
-# session.commit()

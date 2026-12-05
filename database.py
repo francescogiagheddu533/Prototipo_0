@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select, update
+from sqlalchemy import select
 from connect_db import engine
 from models import User, Order, Item, Product
 import datetime
@@ -150,3 +150,16 @@ def updateProduct(idProduct, newName, newPrice, newAvaible):
     product.avaible = newAvaible
     session.commit()
     return True
+
+def newProduct(newName, newPrice, newAvaible):
+    product = Product(
+        name = newName,
+        price = newPrice,
+        avaible = newAvaible
+        )
+    try:
+        session.add_all([product])
+        session.commit()
+        return True
+    except:
+        return False
