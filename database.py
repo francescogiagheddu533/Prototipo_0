@@ -105,9 +105,7 @@ def getOverAllOrders(orders):
             else:
                 totalItem[item.product] = quantity  
 
-    # for i in totalItem:
-    #     print(i, totalItem[i])
-
+    total = round(total, 2)
     return totalItem, total
 
 
@@ -163,3 +161,18 @@ def newProduct(newName, newPrice, newAvaible):
         return True
     except:
         return False
+
+def delateProduct(_id):
+    try:
+        product = session.query(Product).filter_by(id=_id).first()
+        if product == None:
+            return False
+        session.delete(product)
+        session.commit()
+        return True
+    except:
+        return False
+
+# comment = session.query(Comment).filter_by(id=1).first()
+# session.delete(comment)
+# session.commit()

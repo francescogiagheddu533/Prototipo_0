@@ -241,6 +241,20 @@ def newProduct(newName, newPrice, newAvaible):
     else:
         return jsonify({"status": "failed", "message": "Errore nella creazione del prodotto"})
 
+# -------------------------- delate Product -----------------------------
+@app.route("/delateProduct/<int:id>", methods=['POST'])
+def delateProduct(id):
+    if ('username' not in session):
+                    return redirect(url_for("login"))
+    else:
+        if not database.isAdmin(session['username']):
+            return redirect(url_for("login"))
+    
+    if database.delateProduct(id):
+        return jsonify({"status": "success"})
+    else:
+        return jsonify({"status": "failed", "message": "Errore nel'eliminazione del prodotto"})
+
 #################################################################
 if __name__ == "__main__":
     app.run(debug=True)
