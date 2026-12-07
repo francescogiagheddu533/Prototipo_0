@@ -65,30 +65,7 @@
         </tbody>
     </table>
 
-        <script>
-
-      function updateStatus(orderId, newState) {
-      // Inviamo la richiesta POST in background a Flask
-        fetch(`/changeOrderState/${orderId}/${newState}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                // Se Flask risponde "success", cambiamo il testo del bottone all'istante
-                document.getElementById(`${orderId}`).innerText = data.newState;
-                document.getElementById(`${orderId}`).classList.remove("btn-warning")
-                document.getElementById(`${orderId}`).classList.add("btn-success")
-            } else {
-                alert("Errore durante l'aggiornamento dello stato");
-            }
-        })
-        .catch(error => console.error('Errore:', error));
-        } 
-    </script>
+    <script src="{{ url_for('static', filename='js/cash.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   </body>
 </html>
